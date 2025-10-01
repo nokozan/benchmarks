@@ -1,0 +1,16 @@
+{
+    "language": "go",
+    "benchmark": "array_bench",
+    "results": {
+        "normal": {
+            "size": 1000000,
+            "time": 0.024516648,
+            "mean": 0.8935501325986366
+        },
+        "extreme": {
+            "size": 100000000,
+            "time": 2.446009427,
+            "mean": 0.8931677079812788
+        }
+    }
+}

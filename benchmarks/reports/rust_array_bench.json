@@ -1,0 +1,16 @@
+{
+  "language": "rust",
+  "benchmark": "array_bench",
+  "results": {
+    "normal": {
+      "size": 1000000,
+      "time": 0.012288723,
+      "mean": 0.8934149039202953
+    },
+    "extreme": {
+      "size": 100000000,
+      "time": 1.346785232,
+      "mean": 0.8932171314559227
+    }
+  }
+}

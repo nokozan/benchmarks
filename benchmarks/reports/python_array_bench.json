@@ -1,0 +1,16 @@
+{
+    "language": "python",
+    "benchmark": "array_bench",
+    "results": {
+        "normal": {
+            "size": 1000000,
+            "time": 0.270602,
+            "mean": 0.8928924739304344
+        },
+        "extreme": {
+            "size": 100000000,
+            "time": 36.049635,
+            "mean": 0.8932365667389329
+        }
+    }
+}

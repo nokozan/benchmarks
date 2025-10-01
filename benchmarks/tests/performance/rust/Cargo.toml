@@ -1,0 +1,16 @@
+[package]
+name = "rust"
+version = "0.1.0"
+edition = "2024"
+
+
+[[bin]]
+name = "array_bench"
+path = "src/array_bench.rs"
+
+[dependencies]
+bench_utils = { version = "0.1.0", path = "../../../utils/rust" }
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
