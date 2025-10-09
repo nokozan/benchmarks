@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  minio:
+    image: minio/minio
+    container_name: bench_minio
+    environment:
+      MINIO_ROOT_USER: bench
+      MINIO_ROOT_PASSWORD: bench1234
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # Console UI
+    volumes:
+      - minio_data:/data
+    networks:
+      - bench-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    restart: unless-stopped
+
+volumes:
+  minio_data:
+
+networks:
+  bench-net:
+    external: true

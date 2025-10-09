@@ -1,0 +1,118 @@
+version: "3.9"
+
+name: step2c_api_streaming
+
+networks:
+  benchnet:
+    driver: bridge
+
+x-env: &default-env
+  RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+  QUEUE_NAME: events
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: s2c-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./rabbitmq_data:/var/lib/rabbitmq
+    networks: [benchnet]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    profiles: [streaming]
+  py_api:
+    build: ./services/py_api
+    container_name: py-api
+    environment:
+      <<: *default-env
+      UVICORN_WORKERS: "2"
+    ports:
+      - "8080:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [benchnet]
+    profiles: [api]
+  py_consumer:
+    build: ./services/py_consumer
+    container_name: py-consumer
+    environment:
+      <<: *default-env
+      CONSUMER_CONCURRENCY: "1"
+      PROCESSING_MS: "0" # simulated processing delay (ms)
+      METRICS_PORT: "9101"
+    ports:
+      - "9101:9101" # Prometheus metrics
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [benchnet]
+    profiles: [consumer]
+  go_api:
+    build: ./services/go_api
+    container_name: go-api
+    environment:
+      # RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      # QUEUE_NAME: events
+      <<: *default-env
+      PORT: "8081"
+    ports:
+      - "8081:8081"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [benchnet]
+    profiles: [api]
+
+  py_rust_consumer:
+    build: ./services/py_rust_consumer
+    container_name: py-rust-consumer
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - RABBIT_URL=amqp://guest:guest@rabbitmq:5672/
+      - QUEUE_NAME=events
+    ports:
+      - "9103:9103"
+    networks: [benchnet]
+    profiles: [consumer]
+  go_consumer:
+    build: ./services/go_consumer
+    container_name: go-consumer
+    environment:
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      QUEUE_NAME: events
+      CONSUMER_CONCURRENCY: "4"
+      PROCESSING_MS: "0"
+      METRICS_PORT: "9102"
+    ports:
+      - "9102:9102"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [benchnet]
+    profiles: [consumer]
+
+  # Optional load generator (disabled by default)
+  k6:
+    image: grafana/k6:latest
+    container_name: s2c-k6
+    working_dir: /scripts
+    volumes:
+      - ./scripts:/scripts
+    entrypoint: ["k6", "run", "/scripts/load.js"]
+    environment:
+      TARGET_URL: http://py_api:8080/ingest
+      VUS: "50"
+      DURATION: "30s"
+    depends_on:
+      - py_api
+    networks: [benchnet]
+    profiles: [load]

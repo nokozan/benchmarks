@@ -1,0 +1,1 @@
+/Users/mac/Documents/test_work/benchmark-test/benchmark_2/services/py_rust_consumer/rust_core/target/release/librust_core.dylib: /Users/mac/Documents/test_work/benchmark-test/benchmark_2/services/py_rust_consumer/rust_core/src/lib.rs
